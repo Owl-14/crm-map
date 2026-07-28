@@ -1,0 +1,1495 @@
+<title>Карта CRM-модуля для ERP — согласование</title>
+
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #eef1f5;
+    --ink: #161a22;
+    --ink-soft: #39414f;
+    --muted: #5b6472;
+    --line: #dfe4ec;
+    --line-soft: #eaeef4;
+    --accent: #2f5fd0;
+    --accent-soft: #e7edfb;
+    --ok: #0f7a5a;
+    --ok-soft: #e0f2ea;
+    --no: #c0345c;
+    --no-soft: #fce9ef;
+    --wait: #8a94a6;
+    --wait-soft: #eceff4;
+    --q: #b06a00;
+    --q-soft: #fbeeda;
+    --shadow: 0 1px 2px rgba(22, 26, 34, .05), 0 8px 24px -12px rgba(22, 26, 34, .18);
+    --mono: ui-monospace, "SFMono-Regular", "SF Mono", Consolas, "Liberation Mono", monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1218; --surface: #161b23; --surface-2: #1d232d;
+      --ink: #e7eaf0; --ink-soft: #c3cad6; --muted: #909cad;
+      --line: #2a323e; --line-soft: #222933;
+      --accent: #7ea4ff; --accent-soft: #1b2740;
+      --ok: #48c39b; --ok-soft: #13342a;
+      --no: #f2839f; --no-soft: #3a1622;
+      --wait: #8d97a8; --wait-soft: #222933;
+      --q: #e6ad55; --q-soft: #35290f;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1218; --surface: #161b23; --surface-2: #1d232d;
+    --ink: #e7eaf0; --ink-soft: #c3cad6; --muted: #909cad;
+    --line: #2a323e; --line-soft: #222933;
+    --accent: #7ea4ff; --accent-soft: #1b2740;
+    --ok: #48c39b; --ok-soft: #13342a;
+    --no: #f2839f; --no-soft: #3a1622;
+    --wait: #8d97a8; --wait-soft: #222933;
+    --q: #e6ad55; --q-soft: #35290f;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 15px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 18px 90px; }
+
+  header.top { border-bottom: 1px solid var(--line); background: var(--surface); }
+  .top-in { max-width: 880px; margin: 0 auto; padding: 30px 18px 24px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 12px;
+  }
+  .eyebrow b { color: var(--accent); font-weight: 600; }
+  h1 { margin: 0 0 12px; font-size: clamp(26px, 4.2vw, 38px); letter-spacing: -.025em; line-height: 1.12; font-weight: 700; text-wrap: balance; }
+
+  .howto { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-top: 18px; }
+  .howto h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: -.01em; }
+  .howto ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; font-size: 14px; color: var(--ink-soft); }
+  .howto ol b { color: var(--ink); }
+  .howto .tail { margin: 12px 0 0; font-size: 13.5px; color: var(--muted); }
+
+  /* Прогресс */
+  .prog { margin-top: 16px; }
+  .bar { height: 7px; border-radius: 99px; background: var(--surface-2); overflow: hidden; display: flex; }
+  .bar i { display: block; height: 100%; transition: width .25s ease; }
+  .bar .b-ok { background: var(--ok); }
+  .bar .b-no { background: var(--no); }
+  .stats { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 9px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stats b { color: var(--ink); font-weight: 600; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: baseline; }
+
+  .tools { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 18px; }
+  .btn {
+    font: inherit; font-size: 13.5px; font-weight: 600; padding: 9px 15px;
+    border-radius: 9px; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink-soft); cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); color: var(--ink); border-color: var(--muted); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); color: #fff; }
+
+  /* Модули */
+  .mods { display: flex; flex-direction: column; gap: 11px; padding-top: 26px; }
+  details.mod {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; scroll-margin-top: 14px;
+  }
+  details.mod[open] { border-color: var(--muted); }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  .mod > summary { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 13px; align-items: center; padding: 15px 17px; }
+  .mod > summary:hover { background: var(--surface-2); }
+  .code {
+    font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .05em;
+    color: var(--accent); background: var(--accent-soft); padding: 5px 8px; border-radius: 6px;
+  }
+  .mod-t { font-size: 17px; font-weight: 700; letter-spacing: -.012em; }
+  .mod-d { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+  .mod-meta { display: flex; align-items: center; gap: 10px; }
+  .mprog { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .arrow {
+    width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--line);
+    background: var(--bg); display: grid; place-items: center; color: var(--muted);
+    transition: transform .18s ease, background .18s ease, color .18s ease;
+  }
+  .mod > summary:hover .arrow { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .mod[open] > summary .arrow { transform: rotate(90deg); background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  @media (prefers-reduced-motion: reduce) { .arrow, .tri, .bar i { transition: none; } }
+
+  .mod-body { padding: 2px 17px 17px; border-top: 1px solid var(--line-soft); }
+  .intro { font-size: 14px; color: var(--ink-soft); background: var(--bg); border-radius: 9px; padding: 12px 14px; margin: 14px 0 12px; }
+
+  /* Разделы */
+  .subs { display: flex; flex-direction: column; gap: 6px; }
+  details.sub { border: 1px solid var(--line-soft); border-radius: 9px; background: var(--surface); }
+  details.sub[open] { background: var(--bg); border-color: var(--line); }
+  details.sub[data-v="ok"] { border-left: 3px solid var(--ok); }
+  details.sub[data-v="no"] { border-left: 3px solid var(--no); }
+  .sub > summary { display: flex; align-items: center; gap: 9px; padding: 10px 12px; font-size: 14.5px; font-weight: 600; border-radius: 9px; }
+  .sub > summary:hover { background: var(--surface-2); }
+  .tri { color: var(--muted); display: grid; place-items: center; transition: transform .16s ease; }
+  .sub[open] > summary .tri { transform: rotate(90deg); color: var(--accent); }
+  .sub-t { flex: 1 1 auto; min-width: 0; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    background: var(--wait-soft); color: var(--wait);
+  }
+  .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .chip.ok { background: var(--ok-soft); color: var(--ok); }
+  .chip.no { background: var(--no-soft); color: var(--no); }
+  .chip.q  { background: var(--q-soft);  color: var(--q); }
+
+  .sub-body { padding: 4px 14px 14px 32px; font-size: 14px; color: var(--ink-soft); }
+  @media (max-width: 560px) { .sub-body { padding-left: 13px; } }
+  .sub-body p { margin: 0 0 10px; max-width: 68ch; }
+  .sub-body ul { margin: 0 0 12px; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; max-width: 68ch; }
+  .sub-body li::marker { color: var(--muted); }
+  .sub-body h5 {
+    margin: 15px 0 8px; font-size: 11.5px; font-family: var(--mono);
+    letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600;
+  }
+  code, .m {
+    font-family: var(--mono); font-size: .875em; background: var(--surface-2);
+    color: var(--ink); padding: 1px 5px; border-radius: 4px; white-space: nowrap;
+  }
+  .fl { margin: 0 0 12px; display: grid; grid-template-columns: minmax(120px, 185px) 1fr; gap: 1px 14px; }
+  @media (max-width: 560px) { .fl { grid-template-columns: 1fr; } }
+  .fl dt { font-weight: 600; color: var(--ink); padding: 4px 0; font-size: 13.5px; }
+  .fl dd { margin: 0; padding: 4px 0 8px; color: var(--muted); font-size: 13.5px; }
+  .note { background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 9px; padding: 11px 13px; margin: 0 0 12px; font-size: 13.5px; }
+  .note b { color: var(--ink); }
+  .note :last-child { margin-bottom: 0; }
+
+  .tbl-wrap { overflow-x: auto; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 9px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 500px; }
+  th, td { padding: 8px 11px; text-align: left; border-bottom: 1px solid var(--line-soft); }
+  th { background: var(--surface-2); font-weight: 600; font-size: 12px; color: var(--ink); white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  td.y { color: var(--ok); font-weight: 600; }
+  td.n { color: var(--muted); }
+  td.p { color: var(--q); font-weight: 600; }
+
+  /* Блок вопроса */
+  .qb { background: var(--q-soft); border-left: 3px solid var(--q); border-radius: 9px; padding: 12px 13px; margin: 0 0 12px; }
+  .qb .lab { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--q); font-weight: 700; margin-bottom: 6px; }
+  .qb p { margin: 0 0 8px; color: var(--ink); font-weight: 500; }
+  .qb ul { margin: 0 0 8px; }
+  .qb :last-child { margin-bottom: 0; }
+
+  /* Панель решения */
+  .rv { border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 13px; }
+  .rv-lab { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+  .rv-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
+  .rv-b {
+    font: inherit; font-size: 13.5px; font-weight: 600; padding: 8px 14px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .rv-b:hover { border-color: var(--muted); background: var(--surface-2); }
+  .rv-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .rv-b[aria-pressed="true"].y { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .rv-b[aria-pressed="true"].n { background: var(--no); border-color: var(--no); color: #fff; }
+  .rv textarea {
+    width: 100%; font: inherit; font-size: 13.5px; padding: 9px 11px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    resize: vertical; min-height: 62px; margin-bottom: 8px;
+  }
+  .rv textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  .rv textarea.need { border-color: var(--no); }
+  .rv .hint { font-size: 12px; color: var(--muted); }
+
+  /* Кто вы + состояние сохранения */
+  .who { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-top: 16px; }
+  .who-lab { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+  .who input {
+    font: inherit; font-size: 14px; padding: 7px 11px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 190px;
+  }
+  .who input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  .who input.need { border-color: var(--q); background: var(--q-soft); }
+  .sync { font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+  .sync::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .sync.ok { color: var(--ok); }
+  .sync.err { color: var(--no); }
+  .sync.wait { color: var(--q); }
+
+  /* Автор решения */
+  .by { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .by b { color: var(--ink-soft); font-weight: 600; }
+  footer.end { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <p class="eyebrow"><b>Карта CRM-модуля</b> · версия 2 · на согласование</p>
+    <h1>CRM-модуль для ERP</h1>
+
+    <div class="howto">
+      <h2>Что нужно сделать на этой странице</h2>
+      <ol>
+        <li><b>Пройти по модулям.</b> Нажмите на любой блок — он раскроется. Внутри разделы, они тоже раскрываются нажатием.</li>
+        <li><b>По каждому разделу принять решение:</b> «Согласовать» — если делаем так, как описано. «Не согласен» — если нужно иначе, тогда обязательно напишите почему.</li>
+        <li><b>Ответить на вопросы.</b> Разделы с пометкой <span class="chip q">вопрос</span> ждут вашего ответа — это выбор стека и способа стыковки с ERP. Ответ пишется в поле под вопросом.</li>
+        <li><b>Ничего отправлять не нужно.</b> Всё сохраняется сразу и сразу видно нам — отвечать можно в несколько заходов, с телефона и с компьютера.</li>
+      </ol>
+      <p class="tail">Рядом с каждым решением видно, кто его принял и когда. Если страница открыта у обоих — правки подтягиваются сами.</p>
+    </div>
+
+    <div class="who">
+      <span class="who-lab">Вы —</span>
+      <input type="text" id="who" placeholder="напишите своё имя" autocomplete="name" aria-label="Ваше имя">
+      <span class="sync" id="sync">соединение…</span>
+    </div>
+
+    <div class="prog">
+      <div class="bar"><i class="b-ok" id="bok" style="width:0"></i><i class="b-no" id="bno" style="width:0"></i></div>
+      <div class="stats">
+        <span><span class="dot" style="background:var(--ok)"></span>Согласовано: <b id="s-ok">0</b></span>
+        <span><span class="dot" style="background:var(--no)"></span>Не согласовано: <b id="s-no">0</b></span>
+        <span><span class="dot" style="background:var(--wait)"></span>Осталось: <b id="s-wait">0</b></span>
+        <span><span class="dot" style="background:var(--q)"></span>Ответов на вопросы: <b id="s-q">0</b></span>
+      </div>
+    </div>
+
+    <div class="tools">
+      <button class="btn" id="all">Развернуть всё</button>
+      <button class="btn" id="none">Свернуть всё</button>
+      <button class="btn" id="onlyq">Только вопросы</button>
+      <button class="btn" id="onlywait">Только неотмеченные</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <main>
+    <div class="mods" id="mods"></div>
+
+    <footer class="end">
+      Карта составлена на основе наших требований и разбора действующего учёта. Разделы без пометки «вопрос»
+      описывают согласованную с нашей стороны логику — от вас нужно подтверждение реализуемости.
+    </footer>
+  </main>
+</div>
+
+<script>
+const M = [
+{
+  code: "CORE", id: "core", title: "Основа модуля",
+  desc: "Как устроен модуль, бизнесы, встраивание в ERP",
+  intro: "Три уровня: CRM клиента → бизнесы внутри неё → данные. Всё, что отличает один бизнес от другого, задаётся настройками. Кода, знающего про «корты» или «турниры», в ядре нет — иначе каждый новый клиент модуля потребует доработки.",
+  subs: [
+    { t: "CRM", b: `
+      <p>Каждый клиент ERP подключает себе CRM и получает изолированное пространство. Данные разных клиентов не пересекаются нигде: ни в списках, ни в поиске, ни в отчётах.</p>
+      <h5>Что внутри</h5>
+      <ul>
+        <li>Выбор бизнеса — переключатель вверху экрана. Всё содержимое меняется вместе с ним.</li>
+        <li>Доступ к бизнесу выдаётся сотруднику точечно; у кого доступ к нескольким — тот видит переключатель.</li>
+      </ul>
+      <h5>Общий бизнес на несколько человек</h5>
+      <ul>
+        <li>Один и тот же бизнес может вестись несколькими людьми совместно — это <b>один общий бизнес</b>, а не копия у каждого.</li>
+        <li>Пример: у нас с партнёром общий «Падел» — одни клиенты, одни события, одни финансы. Каждый заходит под собой и видит одно и то же.</li>
+        <li>Права внутри общего бизнеса у участников могут отличаться.</li>
+      </ul>` },
+
+    { t: "Бизнес — изолированный рабочий стол", b: `
+      <p>Бизнес (у нас это «Падел» и «Разработка») — основная единица разделения. Переключение бизнеса меняет весь экран: свои клиенты, задачи, финансы, справочники, сотрудники.</p>
+      <ul>
+        <li>Число бизнесов не ограничено, их можно создавать, переименовывать и архивировать.</li>
+        <li>Данные одного бизнеса не видны в другом.</li>
+        <li>Сводные отчёты по всем бизнесам — только у владельца.</li>
+      </ul>
+      <h5>Что настраивается у бизнеса</h5>
+      <ul>
+        <li>Набор включённых модулей.</li>
+        <li>Свои воронки, стадии и статусы.</li>
+        <li>Свои поля в карточках клиентов, сделок, задач.</li>
+        <li>Свои статьи доходов и расходов, свои кошельки.</li>
+        <li>Участники и их доли в прибыли.</li>
+      </ul>` },
+
+    { t: "Конструктор сущностей", b: `
+      <p>Механизм, который делает модуль пригодным для продажи. Администратор создаёт собственные типы записей без программиста — по аналогии со «смарт-процессами» Битрикса.</p>
+      <ul>
+        <li>Задаётся название, набор полей, стадии для канбана, права доступа.</li>
+        <li>Связи с базовыми сущностями: клиент, сделка, задача, финансовая операция.</li>
+        <li>Так собираются «События» и «Игроки» у падела — это настройка, а не отдельный код.</li>
+      </ul>` },
+
+    { t: "Встраивание в ERP", b: `
+      <p>CRM — дополнительный модуль, который пользователь добавляет себе на рабочий стол ERP.</p>
+      <ul>
+        <li>Единая авторизация: вход в ERP автоматически даёт доступ в CRM.</li>
+        <li>Оформление наследуется от ERP, чтобы модуль не выглядел чужим.</li>
+      </ul>
+      <h5>Что берём из ERP, а не делаем заново</h5>
+      <ul>
+        <li><b>Склад</b> — номенклатура и остатки.</li>
+        <li><b>Онлайн-бухгалтерия.</b></li>
+        <li><b>Интеграция с 1С.</b></li>
+        <li><b>Подключение банков по API</b> — механизм уже реализован.</li>
+      </ul>
+      <p>Справочник контрагентов ведём свой — из ERP его не берём.</p>` },
+
+    { t: "Сквозные механики", b: `
+      <p>Работают одинаково во всех разделах, поэтому проектируются один раз.</p>
+      <ul>
+        <li><b>Фильтры</b> — с сохранением пресетов («Мои просроченные», «Клиенты на обслуживании»).</li>
+        <li><b>История изменений</b> — кто и что поменял в карточке.</li>
+        <li><b>Файлы</b> — прикрепляются к задачам, клиентам, сделкам, документам.</li>
+        <li><b>Комментарии</b> — единая лента обсуждения в любой карточке.</li>
+        <li><b>Уведомления</b> — внутри системы и push на телефон.</li>
+        <li><b>Мобильная версия</b> — основной сценарий работы, обязательна.</li>
+      </ul>` }
+  ]
+},
+
+{
+  code: "BIZ", id: "biz", title: "Бизнесы и настройки",
+  desc: "Создание направлений, участники, доли, справочники, доступы",
+  intro: "Раздел администратора: сколько бизнесов, кто в них участвует, как делится прибыль, какие категории и статусы используются.",
+  subs: [
+    { t: "Карточка бизнеса", b: `
+      <dl class="fl">
+        <dt>Название</dt><dd>«Падел», «Разработка» — как отображается в переключателе</dd>
+        <dt>Иконка и цвет</dt><dd>для быстрого различения на экране</dd>
+        <dt>Юрлицо</dt><dd>с какими реквизитами работает по умолчанию</dd>
+        <dt>Валюта</dt><dd>рубль; поле на будущее</dd>
+        <dt>Статус</dt><dd><code>активен</code> / <code>в архиве</code> — архивный скрыт, данные целы</dd>
+      </dl>` },
+
+    { t: "Состав модулей у бизнеса", b: `
+      <p>Галочками включаются разделы, нужные именно этому бизнесу.</p>
+      <h5>Наша конфигурация</h5>
+      <ul>
+        <li><b>Падел:</b> Задачи, Финансы, События, Бронирование, Склад, Аналитика, Траты сотрудников. <b>Без продаж</b> — клиенты приходят на события, воронка не нужна.</li>
+        <li><b>Разработка:</b> Продажи, Задачи, Финансы, Документы, Аналитика, Траты сотрудников. Без бронирования, событий и склада.</li>
+      </ul>
+      <p>Выключенный модуль исчезает из меню и из прав доступа, данные не теряются.</p>` },
+
+    { t: "Участники и доли в прибыли", b: `
+      <p>У бизнеса есть участники-совладельцы с долями. Доли используются в расчёте личных счетов.</p>
+      <h5>Наша конфигурация</h5>
+      <ul>
+        <li>Разработка: два участника по 50%.</li>
+        <li>Падел: три участника — 34% / 33% / 33%.</li>
+      </ul>
+      <h5>Доли по типу события</h5>
+      <p>Базовые доли задаются у бизнеса, но могут <b>переопределяться типом события</b>: разные форматы мероприятий приносят доход разным участникам. Сейчас все события делятся между тремя участниками поровну, но механизм переопределения нужен — раньше схема была другой и может измениться снова.</p>` },
+
+    { t: "Справочники бизнеса", b: `
+      <p>Все списки редактируются пользователем, без программиста.</p>
+      <ul>
+        <li>Статьи доходов и расходов — с описанием, что в них попадает.</li>
+        <li>Стадии воронки продаж и статусы клиента.</li>
+        <li>Статусы задач.</li>
+        <li>Типы событий и типы ресурсов.</li>
+        <li>Дополнительные поля в карточках.</li>
+      </ul>
+      <h5>Стартовый набор статей</h5>
+      <p>Оплата кортов · Взносы игроков · Расчёты с учредителями · Медали и кубки · Продукты для событий ·
+      Заработная плата · Депозит клиента · Товары на складе · Транспортные расходы · Банковская комиссия ·
+      Внутренний перевод · Общие хозяйственные.</p>` },
+
+    { t: "Доступы сотрудников", b: `
+      <p>Матрица «сотрудник × бизнес × роль». Один человек может быть менеджером в одном бизнесе и сотрудником в другом.</p>
+      <ul>
+        <li>Владелец видит все свои бизнесы всегда.</li>
+        <li>Остальным доступ выдаётся точечно.</li>
+        <li>Отзыв доступа мгновенно скрывает данные, но сохраняет авторство задач и операций.</li>
+      </ul>` }
+  ]
+},
+
+{
+  code: "SALES", id: "sales", title: "Продажи и клиенты",
+  desc: "Лиды, сделки и воронки, компании, контакты, оплаты, депозиты",
+  intro: "Сырой лид отдельно, после квалификации превращается в компанию, контакт и сделку. Рабочий экран менеджера — воронка канбаном.",
+  subs: [
+    { t: "Лиды", b: `
+      <p>Первичный контакт, о котором пока ничего не известно: заявка с сайта, звонок, сообщение. Лид не засоряет базу клиентов, пока не подтверждён.</p>
+      <dl class="fl">
+        <dt>Имя / название</dt><dd>как представился</dd>
+        <dt>Контакты</dt><dd>телефон, почта, мессенджер</dd>
+        <dt>Источник</dt><dd>сайт, рекомендация, реклама, входящий звонок</dd>
+        <dt>Ответственный</dt><dd>кто ведёт</dd>
+        <dt>Статус</dt><dd><code>новый</code> → <code>в работе</code> → <code>квалифицирован</code> / <code>отказ</code></dd>
+        <dt>Комментарий</dt><dd>свободный текст</dd>
+      </dl>
+      <p>Кнопка «Конвертировать» создаёт компанию, контактное лицо и сделку одним действием.</p>` },
+
+    { t: "Сделки и воронки", b: `
+      <p>Сделка — конкретная продажа с суммой и стадией. Воронка показывает путь клиента слева направо, карточки перетаскиваются мышью.</p>
+      <p><b>Несколько воронок в одном бизнесе — нужны.</b> Например «Новые продажи» и «Повторные обращения», у каждой свой набор стадий.</p>
+      <h5>Стадии сделки</h5>
+      <ul>
+        <li><code>первичный контакт</code> → <code>переговоры</code> → <code>договор и предоплата</code> → <code>в работе</code> → <code>сдано и оплачено</code></li>
+        <li>Закрытые: <code>успешно</code> / <code>отказ</code> с обязательной причиной отказа.</li>
+      </ul>
+      <h5>Статус клиента — отдельно от сделок</h5>
+      <p>Один клиент может быть «на обслуживании» и одновременно иметь новую сделку в стадии «переговоры».</p>
+      <ul><li><code>лид</code> · <code>переговоры</code> · <code>в работе</code> · <code>на обслуживании</code> · <code>отказ</code> · <code>бывший</code></li></ul>
+      <h5>Поля сделки</h5>
+      <dl class="fl">
+        <dt>Название</dt><dd>что продаём</dd>
+        <dt>Клиент</dt><dd>компания + контактное лицо</dd>
+        <dt>Сумма</dt><dd>считается из позиций или вводится вручную</dd>
+        <dt>Ответственный</dt><dd>по умолчанию — ответственный за клиента</dd>
+        <dt>Стадия</dt><dd>из настроек воронки</dd>
+        <dt>Дата закрытия</dt><dd>план и факт</dd>
+        <dt>Оплаты</dt><dd>получено, остаток долга</dd>
+      </dl>` },
+
+    { t: "Компании и контактные лица", b: `
+      <p>Разделены: у компании может быть несколько людей, у каждого — свой комментарий.</p>
+      <h5>Компания</h5>
+      <dl class="fl">
+        <dt>Название</dt><dd>как в обиходе</dd>
+        <dt>Реквизиты</dt><dd>юридическое название, ИНН, адрес</dd>
+        <dt>Ответственные</dt><dd><b>может быть несколько</b> — все получают задачи по клиенту</dd>
+        <dt>Статус</dt><dd>из списка статусов клиента</dd>
+        <dt>Заметки</dt><dd>свободный текст</dd>
+      </dl>
+      <h5>Контактное лицо</h5>
+      <dl class="fl">
+        <dt>ФИО и должность</dt><dd>кто это в компании</dd>
+        <dt>Телефон, почта, мессенджер</dt><dd>каналы связи</dd>
+        <dt>Комментарий</dt><dd>отдельный для каждого человека — «решает по деньгам», «только техвопросы»</dd>
+        <dt>Основной контакт</dt><dd>с кем общаемся по умолчанию</dd>
+      </dl>
+      <h5>Что видно в карточке клиента</h5>
+      <ul>
+        <li>Все сделки и суммы.</li>
+        <li>Все задачи по клиенту — открытые и закрытые.</li>
+        <li>Комментарии сотрудников и история отношений.</li>
+        <li>Оплаты, документы, депозит.</li>
+      </ul>` },
+
+    { t: "Что продали — позиции сделки", b: `
+      <p>Наименование и сумма вводятся вручную, жёсткого каталога товаров нет.</p>
+      <ul>
+        <li>Строка позиции: название, сумма, комментарий. Пример: «Расписание — 500 000».</li>
+        <li>Флаг <b>«регулярный платёж»</b> с периодичностью — пример: «Техобслуживание, 50 000 в месяц».</li>
+        <li>По регулярным позициям система <b>сама создаёт задачу «выставить счёт»</b> ответственному менеджеру к нужной дате, плюс показывает ожидаемый доход на период.</li>
+      </ul>` },
+
+    { t: "Оплаты по сделке", b: `
+      <p>Менеджер видит, что клиент заплатил, но <b>не видит банковскую выписку и обороты компании</b>.</p>
+      <ul>
+        <li>Владелец в разделе «Финансы» видит выписку и привязывает поступление к сделке одним кликом.</li>
+        <li><b>Менеджер не может сам отметить оплату</b> — только владелец после подтверждения из банка.</li>
+        <li>Менеджеру видно: дата, сумма, статус <code>оплачено</code>, <b>сумма частичной оплаты и остаток долга</b>. Без номеров счетов, банковских контрагентов и остатка компании.</li>
+        <li>Автоподсказка: система предлагает сделку по совпадению суммы, названия плательщика и ИНН — владельцу остаётся подтвердить.</li>
+      </ul>` },
+
+    { t: "Депозиты клиентов", b: `
+      <p>Клиент платит заранее, а на что пойдут деньги — определяется позже. Ведётся в карточке клиента.</p>
+      <dl class="fl">
+        <dt>Клиент</dt><dd>кто внёс</dd>
+        <dt>Дата внесения</dt><dd>когда деньги пришли</dd>
+        <dt>Внесено</dt><dd>сумма</dd>
+        <dt>Использовано</dt><dd>сколько уже зачтено</dd>
+        <dt>Остаток</dt><dd>считается автоматически</dd>
+        <dt>История списаний</dt><dd>на что пошли деньги</dd>
+      </dl>
+      <ul>
+        <li>Заводится и редактируется <b>здесь, в клиентах</b>.</li>
+        <li>В финансах отображается только сводка: общая сумма депозитов и остаток по каждому клиенту, <b>без возможности редактировать</b>.</li>
+        <li>При записи клиента на событие система предлагает зачесть депозит вместо новой оплаты.</li>
+      </ul>` }
+  ]
+},
+
+{
+  code: "TASK", id: "task", title: "Задачи и проекты",
+  desc: "Общая видимость, проекты, права по автору, канбан и Гант",
+  intro: "Задачи всех сотрудников видны всем, но разложены по проектам, клиентам и людям — не сваливаются в общий список. Разграничение проходит не по видимости, а по правам на изменение.",
+  subs: [
+    { t: "Как устроена видимость", b: `
+      <p>Все задачи бизнеса доступны всем сотрудникам этого бизнеса. Чтобы список не превращался в свалку, задачи всегда открываются в контексте.</p>
+      <h5>Экраны задач</h5>
+      <ul>
+        <li><b>Мои задачи</b> — стартовый экран сотрудника.</li>
+        <li><b>Проект</b> — задачи одного проекта.</li>
+        <li><b>Клиент</b> — задачи по контрагенту, прямо в его карточке.</li>
+        <li><b>Сотрудник</b> — чем занят конкретный человек.</li>
+        <li><b>Все задачи</b> — общий реестр с фильтрами.</li>
+      </ul>` },
+
+    { t: "Кто может редактировать", b: `
+      <p>Право на изменение определяется тем, кто поставил задачу.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Действие</th><th>Своя задача</th><th>Задача от руководителя</th></tr></thead>
+          <tbody>
+            <tr><td>Менять название и описание</td><td class="y">да</td><td class="n">нет</td></tr>
+            <tr><td>Менять срок</td><td class="y">да</td><td class="n">нет</td></tr>
+            <tr><td>Менять исполнителя</td><td class="n">нет</td><td class="n">нет</td></tr>
+            <tr><td>Менять статус</td><td class="y">да</td><td class="y">да</td></tr>
+            <tr><td>Комментировать</td><td class="y">да</td><td class="y">да</td></tr>
+            <tr><td>Прикреплять файлы</td><td class="y">да</td><td class="y">да</td></tr>
+            <tr><td>Отмечать пункты чек-листа</td><td class="y">да</td><td class="y">да</td></tr>
+            <tr><td>Удалять</td><td class="y">да</td><td class="n">нет</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Менять исполнителя может только руководитель или владелец — в любых задачах. Сотрудник не переназначает задачи, даже собственные.</p>` },
+
+    { t: "Привязка к клиенту и ответственный", b: `
+      <p>Задача может быть привязана к контрагенту или быть внутренней.</p>
+      <ul>
+        <li>При выборе клиента исполнитель подставляется автоматически — ответственный менеджер этого клиента.</li>
+        <li>Если ответственных несколько, система предлагает выбрать одного.</li>
+        <li>Исполнителя можно указать вручную — тогда задача уходит указанному человеку.</li>
+        <li>Задача без клиента — внутренняя (закупить мячи, сделать отчёт).</li>
+      </ul>` },
+
+    { t: "Проекты и группы", b: `
+      <p>Проект принадлежит бизнесу и объединяет задачи по общей цели.</p>
+      <dl class="fl">
+        <dt>Название</dt><dd>«Турнир 15 июня», «Сайт кофейни»</dd>
+        <dt>Бизнес</dt><dd>к какому направлению относится</dd>
+        <dt>Клиент</dt><dd>необязательно</dd>
+        <dt>Участники</dt><dd>кто работает над проектом</dd>
+        <dt>Сроки</dt><dd>начало и дедлайн</dd>
+        <dt>Статус</dt><dd><code>активен</code> / <code>завершён</code> / <code>архив</code></dd>
+      </dl>
+      <p>Внутри проекта — своя доска, свои сроки и своя экономика: расходы можно привязывать к проекту.</p>` },
+
+    { t: "Карточка задачи", b: `
+      <dl class="fl">
+        <dt>Название</dt><dd>обязательное</dd>
+        <dt>Описание</dt><dd>с форматированием и файлами</dd>
+        <dt>Постановщик</dt><dd>заполняется автоматически</dd>
+        <dt>Исполнитель</dt><dd>один</dd>
+        <dt>Соисполнители</dt><dd>несколько, помогают</dd>
+        <dt>Проект</dt><dd>необязательно</dd>
+        <dt>Клиент</dt><dd>необязательно</dd>
+        <dt>Дата начала</dt><dd>когда браться</dd>
+        <dt>Дедлайн</dt><dd>до какого числа</dd>
+        <dt>Приоритет</dt><dd>обычный / высокий</dd>
+        <dt>Чек-лист</dt><dd>пункты с галочками</dd>
+        <dt>Подзадачи</dt><dd>вложенные задачи</dd>
+        <dt>Файлы</dt><dd>вложения</dd>
+        <dt>Комментарии</dt><dd>обсуждение с исполнителем</dd>
+        <dt>Личная</dt><dd>флаг: видит только автор и владелец</dd>
+        <dt>Повторение</dt><dd>ежедневно / еженедельно / ежемесячно</dd>
+        <dt>Напоминание</dt><dd>за сколько предупредить</dd>
+      </dl>
+      <h5>Статусы</h5>
+      <ul>
+        <li><code>не видел</code> — красный, исполнитель ещё не открывал;</li>
+        <li><code>в работе</code> — нейтральный;</li>
+        <li><code>есть вопросы</code> — жёлтый, требует ответа постановщика;</li>
+        <li><code>выполнена</code> — зелёный.</li>
+      </ul>
+      <p>Статус «не видел» снимается только вручную самим исполнителем — так видно, кто действительно взял задачу в работу.</p>` },
+
+    { t: "Представления и фильтры", b: `
+      <ul>
+        <li><b>Канбан</b> — колонки по статусам, перетаскивание.</li>
+        <li><b>Список</b> — плотная таблица с сортировкой.</li>
+        <li><b>Календарь</b> — по дедлайнам.</li>
+        <li><b>Гант</b> — полоски задач по датам, видны пересечения и загрузка. <b>Без зависимостей между задачами</b> — связи «Б после А» в первой версии не делаем.</li>
+      </ul>
+      <h5>Фильтры</h5>
+      <p>Проект · клиент · исполнитель · постановщик · статус · срок (просрочено, сегодня, неделя) · приоритет. Комбинации сохраняются как личные пресеты.</p>` },
+
+    { t: "Личные задачи", b: `
+      <p>Задача с флагом «личная» не показывается коллегам ни в одном списке.</p>
+      <ul>
+        <li>Видит автор и владелец.</li>
+        <li>Личную задачу нельзя привязать к клиенту или проекту, чтобы она не всплыла в общих отчётах.</li>
+      </ul>` }
+  ]
+},
+
+{
+  code: "FIN", id: "fin", title: "Финансы",
+  desc: "Кошельки, операции, доли, фонды, банки",
+  intro: "Раздельный учёт по бизнесам плюс сводный экран для владельца. Личный счёт — это не отдельный банковский счёт, а доля участника в прибыли: сколько он вправе потратить.",
+  subs: [
+    { t: "Кошельки — счета и кассы", b: `
+      <p>Единый список мест хранения денег. Настраивается пользователем.</p>
+      <ul>
+        <li><b>Банковский счёт</b> — операции приходят из выписки автоматически.</li>
+        <li><b>Наличная касса</b> — операции вносятся вручную, у каждого владельца своя.</li>
+      </ul>
+      <dl class="fl">
+        <dt>Название</dt><dd>как называть на экране</dd>
+        <dt>Тип</dt><dd>банк или наличные</dd>
+        <dt>Бизнес</dt><dd>чей кошелёк, либо общий</dd>
+        <dt>Юрлицо</dt><dd>к каким реквизитам относится</dd>
+        <dt>Владелец кассы</dt><dd>для наличных — чья касса</dd>
+        <dt>Остаток</dt><dd>считается из операций, для банка — сверяется с банком</dd>
+      </dl>` },
+
+    { t: "Операции", b: `
+      <dl class="fl">
+        <dt>Дата</dt><dd>когда прошла</dd>
+        <dt>Тип</dt><dd>приход / расход / перевод между кошельками</dd>
+        <dt>Сумма</dt><dd>в рублях</dd>
+        <dt>Кошелёк</dt><dd>откуда или куда</dd>
+        <dt>Статья</dt><dd>из справочника бизнеса</dd>
+        <dt>Контрагент</dt><dd>клиент или поставщик</dd>
+        <dt>Чей расход</dt><dd>общий / конкретный участник / пара участников пополам</dd>
+        <dt>Проект или событие</dt><dd>к чему относится</dd>
+        <dt>Сотрудник</dt><dd>для зарплат и компенсаций</dd>
+        <dt>Сделка</dt><dd>для оплат от клиентов</dd>
+        <dt>Комментарий</dt><dd>свободный текст</dd>
+        <dt>Источник</dt><dd><code>банк</code> — из выписки, <code>вручную</code> — внесена человеком</dd>
+      </dl>
+      <div class="note"><b>Правило создания операций.</b> Система не создаёт приход или расход сама, если денег фактически не было в банковской выписке — иначе учёт разойдётся с реальностью. Автоматическая операция допустима только для наличных: тогда обязательно указывается, чья касса и кто передал или получил деньги.</div>
+      <p>Переводы между своими кошельками не считаются доходом или расходом и не влияют на прибыль.</p>` },
+
+    { t: "Личные счета участников", b: `
+      <p>Отдельного банковского счёта у каждого нет — счёт в банке один. «Личный счёт» — это доля участника в прибыли, то есть сумма, которую он вправе потратить.</p>
+      <h5>Как считается</h5>
+      <ul>
+        <li>По каждому бизнесу берётся <b>доходы минус расходы</b> и делится по долям участников.</li>
+        <li>Расход, помеченный на конкретного участника, вычитается целиком у него и не делится на всех.</li>
+        <li>Расход, помеченный на пару участников, делится между ними пополам.</li>
+        <li>Переводы между кошельками игнорируются.</li>
+        <li>Наличные кассы в этот расчёт не входят — они учитываются отдельно.</li>
+      </ul>
+      <p>Пересчёт автоматический: где бы ни поменяли операцию, личные счета сразу актуальны.</p>` },
+
+    { t: "Фонды", b: `
+      <p>Часть прибыли резервируется на конкретные цели до распределения между участниками.</p>
+      <dl class="fl">
+        <dt>Название</dt><dd>«Фонд оплаты кортов», «Фонд зарплат»</dd>
+        <dt>Процент</dt><dd>сколько отчислять</dd>
+        <dt>База начисления</dt><dd>от каких поступлений считать — все доходы, отдельные статьи или прибыль</dd>
+        <dt>Бизнес</dt><dd>чей фонд</dd>
+        <dt>Остаток</dt><dd>сколько накоплено сейчас</dd>
+      </dl>
+      <h5>Как работает</h5>
+      <ul>
+        <li>Фонд пополняется <b>автоматически при каждом поступлении</b> — процент откладывается сразу, не по итогам месяца.</li>
+        <li>Расходы можно оплачивать «из фонда» — тогда уменьшается остаток фонда, а не общая прибыль.</li>
+        <li>Если в фонде <b>недостаточно денег — операция запрещается</b>. Автоматически добирать из общей прибыли нельзя.</li>
+        <li>Прибыль к распределению между участниками считается после отчислений в фонды.</li>
+      </ul>` },
+
+    { t: "Банки и выписка", b: `
+      <p>Операции по счетам подтягиваются автоматически, вручную ничего вбивать не нужно. Механизм подключения банков берём из ERP.</p>
+      <ul>
+        <li>Автозагрузка операций по расписанию и остатка по счёту.</li>
+        <li>Для банков без интеграции — загрузка выписки файлом.</li>
+        <li>Дубли отсеиваются по идентификатору операции банка.</li>
+        <li>Определяется способ оплаты: счёт, карта, СБП, наличные.</li>
+        <li>Остаток показывается как отдаёт банк, без пересчёта.</li>
+      </ul>
+      <p>Новая операция из банка попадает в «Необработанные», где ей назначают статью, бизнес и, при необходимости, сделку.</p>` },
+
+    { t: "Юрлица и реквизиты", b: `
+      <p>Справочник юрлиц — удобное хранилище реквизитов под рукой.</p>
+      <ul>
+        <li>Название, ИНН, КПП, ОГРН, адрес, банковские реквизиты, подписант.</li>
+        <li>Кнопка «скопировать всё» — чтобы быстро отправить контрагенту.</li>
+        <li><b>Видит только владелец.</b></li>
+      </ul>` },
+
+    { t: "Отчёты и сводный экран", b: `
+      <ul>
+        <li>По каждому бизнесу: доходы, расходы, прибыль за период; разбивка по статьям.</li>
+        <li>Сводный экран владельца: все бизнесы рядом, общая прибыль, остатки по кошелькам и фондам, личные счета участников.</li>
+        <li>Сводка по депозитам клиентов — только просмотр, редактирование в карточке клиента.</li>
+        <li>Периоды: месяц, произвольный интервал, всё время. Выгрузка в таблицу.</li>
+      </ul>` },
+
+    { t: "Траты сотрудников", b: `
+      <p>Сотрудник купил что-то для работы за свои — оформляет трату и получает возмещение. Модуль включён в обоих наших бизнесах.</p>
+      <ul>
+        <li>Обязательно фото чека, без него трата не создаётся.</li>
+        <li>Руководитель видит список ожидающих возврата и возвращает деньги со счёта или из наличных.</li>
+        <li>Возможен зачёт в зарплате: сумма уменьшается, трата закрывается.</li>
+        <li>В истории сотрудника: непогашенные — красным, погашенные — зелёным.</li>
+      </ul>` }
+  ]
+},
+
+{
+  code: "EVENT", id: "event", title: "События и участники",
+  desc: "Турниры и тренировки, взносы, результаты, рейтинг, экономика",
+  intro: "Падел — событийный бизнес: центральная сущность не клиент, а событие, вокруг которого крутятся участники, взносы, расходы и распределение прибыли. В ядре это универсальное «Событие», конкретный бизнес получает его настройкой.",
+  subs: [
+    { t: "Событие", b: `
+      <dl class="fl">
+        <dt>Дата и время</dt><dd>когда проходит</dd>
+        <dt>Тип</dt><dd>из справочника: Американо, Мексикано, Гранд Турнир, Парное Американо, Раунд Робин, Американо МЖ, тренировка</dd>
+        <dt>Площадка</dt><dd>из раздела «Ресурсы»</dd>
+        <dt>Группа / уровень</dt><dd>для какого уровня участников</dd>
+        <dt>Ответственный</dt><dd>кто организует</dd>
+        <dt>Участники</dt><dd>список с оплатами и результатами</dd>
+        <dt>Стоимость участия</dt><dd>взнос по умолчанию</dd>
+        <dt>Статус</dt><dd><code>запланировано</code> · <code>идёт</code> · <code>завершено</code> · <code>отменено</code></dd>
+      </dl>
+      <p>Событие связано с задачами (подготовка), финансами (взносы и расходы), складом (медали) и бронированием (корты).</p>` },
+
+    { t: "Типы событий и доли", b: `
+      <p>Тип события задаёт формат и то, как делится заработанное.</p>
+      <dl class="fl">
+        <dt>Название типа</dt><dd>как называется формат</dd>
+        <dt>Доли распределения</dt><dd>кто и в каком проценте получает прибыль этого типа событий</dd>
+        <dt>Взнос по умолчанию</dt><dd>подставляется в новое событие</dd>
+        <dt>Начисление очков</dt><dd>идут ли результаты в рейтинг</dd>
+        <dt>Ставка сотрудника</dt><dd>сколько зарабатывает сотрудник — например, 300 ₽ за участника; настраивается</dd>
+      </dl>
+      <ul>
+        <li><b>Доли задаются на типе события</b>, а не у каждого события отдельно.</li>
+        <li><b>Убыток распределяется по тем же долям</b>, что и прибыль.</li>
+      </ul>
+      <div class="note"><b>Ограничение видимости.</b> Менеджер и сотрудник <b>не видят доли владельцев и прибыль события</b> — они на зарплате, эта информация им не нужна. Им показывается только собственный заработок по настроенной ставке: количество участников × ставка.</div>` },
+
+    { t: "Участники события", b: `
+      <p>Кто был, сколько заплатил, какое место занял.</p>
+      <dl class="fl">
+        <dt>Участник</dt><dd>из реестра участников</dd>
+        <dt>Оплата</dt><dd>сумма взноса</dd>
+        <dt>Способ оплаты</dt><dd>перевод, наличные, зачёт депозита</dd>
+        <dt>Результат</dt><dd>место или отметка о посещении</dd>
+        <dt>Очки</dt><dd>для рейтинга</dd>
+        <dt>Примечание</dt><dd>свободный текст</dd>
+      </dl>
+      <h5>Как учитываются деньги</h5>
+      <ul>
+        <li><b>Безналичная оплата</b> — операция не создаётся автоматически. Поступление приходит из выписки банка, и там оно привязывается к событию и участнику.</li>
+        <li><b>Наличная оплата</b> — операция создаётся сразу, но обязательно указывается, <b>кому передали деньги и на чью наличную кассу</b> записать приход.</li>
+        <li><b>Зачёт депозита</b> — уменьшается остаток депозита клиента, новых денег не появляется.</li>
+      </ul>` },
+
+    { t: "Реестр участников", b: `
+      <p>База людей, отдельная от клиентов-компаний. У нас более 300 записей, перенос обязателен.</p>
+      <dl class="fl">
+        <dt>ФИО</dt><dd>фамилия и имя</dd>
+        <dt>Уровень</dt><dd>от D- до B</dd>
+        <dt>Группа</dt><dd>к какой группе относится</dd>
+        <dt>Статус</dt><dd><code>активен</code> · <code>не активен</code> · <code>травма</code></dd>
+        <dt>Телефон и Telegram</dt><dd>связь</dd>
+        <dt>Профили</dt><dd>ссылки на внешние сервисы и соцсети</dd>
+        <dt>Род деятельности</dt><dd>для понимания аудитории</dd>
+        <dt>История участия</dt><dd>все события, оплаты, места, очки</dd>
+        <dt>Депозит</dt><dd>остаток аванса</dd>
+      </dl>` },
+
+    { t: "Экономика и статистика событий", b: `
+      <p>Отчёт по каждому событию: заработали или потеряли.</p>
+      <ul>
+        <li><b>Доходы:</b> взносы участников.</li>
+        <li><b>Расходы:</b> аренда кортов, медали и кубки со склада, продукты, транспорт, зарплата.</li>
+        <li><b>Прибыль</b> = доходы − расходы, распределяется по долям типа события.</li>
+      </ul>
+      <h5>Статистика по событиям</h5>
+      <p>Аналитика, которая помогает решать, что проводить чаще:</p>
+      <ul>
+        <li>средняя прибыль <b>по дням недели</b> — какие дни стабильно прибыльные;</li>
+        <li>средняя прибыль <b>по типам событий</b> — какие форматы выгоднее;</li>
+        <li>средняя заполняемость и средний взнос;</li>
+        <li>рентабельность <b>по площадкам</b> — где аренда себя не оправдывает;</li>
+        <li>динамика по месяцам и список самых убыточных событий с причинами.</li>
+      </ul>` }
+  ]
+},
+
+{
+  code: "BOOK", id: "book", title: "Ресурсы и бронирование",
+  desc: "Площадки, корты, слоты, общий календарь",
+  intro: "Универсальный механизм «ресурс + бронь». У нас это корты на чужих площадках, у другого клиента — кабинеты, машины или мастера. Оплату и абонементы сюда не тянем: это картина занятости.",
+  subs: [
+    { t: "Ресурсы и площадки", b: `
+      <p>Площадка — место, ресурс — то, что бронируется внутри неё.</p>
+      <dl class="fl">
+        <dt>Название</dt><dd>название площадки</dd>
+        <dt>Район</dt><dd>для быстрого поиска по городу</dd>
+        <dt>Контакты</dt><dd>кто отвечает за бронь, телефон</dd>
+        <dt>Цена по умолчанию</dt><dd>стоимость часа</dd>
+        <dt>Количество кортов</dt><dd>сколько можно занять</dd>
+        <dt>Статус</dt><dd>работаем · переговоры · архив</dd>
+        <dt>Заметки</dt><dd>условия, скидки, особенности</dd>
+      </dl>` },
+
+    { t: "Календарь площадки", b: `
+      <p>Сетка «дни × часы» по конкретной площадке. Ячейка — час.</p>
+      <h5>Статусы слота</h5>
+      <ul>
+        <li><code>забронировано</code> — зелёный, корт наш;</li>
+        <li><code>свободно</code> — голубой, можно взять;</li>
+        <li><code>занято</code> — красный, всё занято;</li>
+        <li><code>хотелось бы</code> — жёлтый, целимся сюда.</li>
+      </ul>
+      <p>В ячейке указывается количество кортов и цена, если она отличается от обычной.</p>` },
+
+    { t: "Общий календарь", b: `
+      <p>Главный экран раздела: все площадки в одной сетке.</p>
+      <ul>
+        <li>Видно, где и на какое время забронированы корты, с подписью площадки.</li>
+        <li>Фильтр по площадке, району, статусу.</li>
+        <li><b>Два вида: неделя и месяц</b>, переключаются кнопкой.</li>
+        <li>Бронь можно связать с событием — тогда видно, какое мероприятие где проходит.</li>
+      </ul>` }
+  ]
+},
+
+{
+  code: "STOCK", id: "stock", title: "Склад",
+  desc: "Расходные материалы для событий; задел под торговый склад",
+  intro: "Для нас это учёт расходных материалов: закупили партию медалей — списываем комплектами на каждое событие. Номенклатуру и остатки берём из склада ERP.",
+  subs: [
+    { t: "Номенклатура", b: `
+      <dl class="fl">
+        <dt>Название</dt><dd>«Комплект медалей», «Кубок», «Сертификат»</dd>
+        <dt>Единица</dt><dd>штука, комплект</dd>
+        <dt>Остаток</dt><dd>считается из движений</dd>
+        <dt>Себестоимость</dt><dd>цена единицы при закупке</dd>
+        <dt>Минимальный остаток</dt><dd>когда предупреждать о закупке</dd>
+      </dl>` },
+
+    { t: "Движения", b: `
+      <ul>
+        <li><b>Приход</b> — закупка партии: поставщик, количество, сумма.</li>
+        <li><b>Списание на событие</b> — по факту проведения, комплектами.</li>
+        <li><b>Списание прочее</b> — брак, потеря, подарок.</li>
+        <li><b>Инвентаризация</b> — сверка фактических остатков с системой.</li>
+      </ul>
+      <div class="note"><b>Как связывается с деньгами.</b> Расход в финансах не создаётся автоматически: если закупка прошла по счёту — её привязывают к операции из банковской выписки. Если купили за наличные — операция создаётся вручную и записывается на кассу того, кто покупал.</div>
+      <p>История движений показывает, на какое событие ушла каждая позиция.</p>` },
+
+    { t: "Задел: торговый склад", b: `
+      <p>Нам сейчас не нужен, но для будущих клиентов модуля стоит заложить возможность.</p>
+      <ul>
+        <li>Продажа со склада, связанная со сделкой: продали позицию — списался остаток, появился приход.</li>
+        <li>Цены продажи и закупки, наценка, маржа по позиции.</li>
+        <li>Несколько складов и перемещения между ними.</li>
+        <li>Резервирование товара под сделку.</li>
+      </ul>
+      <p>Решение о реализации — по мере появления клиента с такой потребностью.</p>` }
+  ]
+},
+
+{
+  code: "DOCS", id: "docs", title: "Документы",
+  desc: "Хранилище важных бумаг с привязкой к клиентам и сделкам",
+  intro: "Генерация счетов и договоров реализована в другом модуле ERP — здесь только хранение и быстрый доступ.",
+  subs: [
+    { t: "Хранилище", b: `
+      <dl class="fl">
+        <dt>Файл</dt><dd>PDF, фото, сканы, таблицы</dd>
+        <dt>Название</dt><dd>понятное человеку</dd>
+        <dt>Тип</dt><dd>договор, счёт, акт, УПД, коммерческое предложение, прочее</dd>
+        <dt>Клиент</dt><dd>к кому относится</dd>
+        <dt>Сделка</dt><dd>необязательно</dd>
+        <dt>Бизнес</dt><dd>чей документ</dd>
+        <dt>Дата и сумма</dt><dd>для поиска по документам</dd>
+        <dt>Кто загрузил</dt><dd>автоматически</dd>
+      </dl>
+      <ul>
+        <li>Документы видны в карточке клиента и в карточке сделки.</li>
+        <li>Права: кто видит документы — настраивается ролью.</li>
+      </ul>
+      <p>Электронная подпись и ЭДО не требуются.</p>` }
+  ]
+},
+
+{
+  code: "COMM", id: "comm", title: "Коммуникации и уведомления",
+  desc: "История общения, комментарии, напоминания",
+  intro: "Телефония и внутренний чат не нужны. Нужно видеть всю переписку по клиенту и по задаче и вовремя получать напоминания.",
+  subs: [
+    { t: "История по клиенту", b: `
+      <p>В карточке клиента — единая лента всего, что происходило:</p>
+      <ul>
+        <li>смена стадий сделки и статуса клиента;</li>
+        <li>задачи по клиенту и их результаты;</li>
+        <li>комментарии сотрудников;</li>
+        <li>оплаты и документы.</li>
+      </ul>
+      <p>Новый сотрудник открывает карточку и сразу понимает историю отношений.</p>` },
+
+    { t: "Обсуждение внутри задачи", b: `
+      <p>Переписка между постановщиком и исполнителем ведётся в комментариях к задаче — контекст не теряется в мессенджерах.</p>
+      <ul>
+        <li>Комментарии с файлами и упоминанием коллег.</li>
+        <li>Статус «есть вопросы» подсвечивает задачу и уведомляет постановщика.</li>
+        <li>Отдельный внутренний чат не делаем.</li>
+      </ul>` },
+
+    { t: "Уведомления", b: `
+      <h5>Поводы</h5>
+      <ul>
+        <li>поставили, передали или удалили задачу;</li>
+        <li>сменился статус задачи — постановщику;</li>
+        <li>новый комментарий — участникам обсуждения;</li>
+        <li>приближается или наступил дедлайн;</li>
+        <li>сотрудник оформил трату — руководителю;</li>
+        <li>трату вернули, начислили зарплату — сотруднику;</li>
+        <li>поступили деньги на счёт — владельцу.</li>
+      </ul>
+      <h5>Каналы</h5>
+      <ul>
+        <li>уведомления внутри системы со счётчиком непрочитанных;</li>
+        <li>push на телефон и в браузер;</li>
+        <li>ежедневная утренняя сводка по срокам.</li>
+      </ul>
+      <p>Telegram-бот как канал уведомлений пока не делаем.</p>` }
+  ]
+},
+
+{
+  code: "HR", id: "hr", title: "Команда и HR",
+  desc: "Сотрудники, оргструктура, отсутствия, зарплата, KPI, найм",
+  intro: "Расчёт зарплаты живёт здесь, но проводки попадают в финансовый учёт.",
+  subs: [
+    { t: "Сотрудники", b: `
+      <dl class="fl">
+        <dt>ФИО и фото</dt><dd>карточка человека</dd>
+        <dt>Должность</dt><dd>кем работает</dd>
+        <dt>Бизнесы и роль</dt><dd>где и с какими правами</dd>
+        <dt>Контакты</dt><dd>телефон, почта, Telegram</dd>
+        <dt>Дата приёма</dt><dd>стаж считается автоматически</dd>
+        <dt>Условия оплаты</dt><dd>оклад, ставка, процент</dd>
+        <dt>Доступ</dt><dd>активен или отключён</dd>
+      </dl>` },
+
+    { t: "Оргструктура", b: `
+      <p>Дерево подчинённости: кто чей руководитель. Влияет на права — руководитель видит задачи подчинённых.</p>` },
+
+    { t: "Отсутствия", b: `
+      <p>Отпуска, больничные, отгулы: заявка → согласование руководителем → отметка в календаре команды. При постановке задачи видно, что человек в отпуске.</p>` },
+
+    { t: "Зарплата", b: `
+      <ul>
+        <li>Начисление: оклад, ставка за событие, процент от продаж.</li>
+        <li>Выплата со счёта или из наличной кассы.</li>
+        <li>Зачёт непогашенных трат сотрудника — сумма к выплате уменьшается, траты закрываются.</li>
+        <li>Каждая выплата создаёт операцию в финансах и видна сотруднику в его истории.</li>
+      </ul>
+      <p>Расчёт налогов и взносов пока не требуется — остаётся в бухгалтерии.</p>` },
+
+    { t: "KPI и мотивация", b: `
+      <p>Показатели по сотруднику за период: закрытые задачи, просрочки, выручка по его клиентам, проведённые события.</p>
+      <ul>
+        <li>Набор показателей и формула премии <b>настраиваются свободно</b> — жёсткого списка нет.</li>
+        <li>Администратор сам выбирает, какие метрики учитывать и с каким весом.</li>
+      </ul>` },
+
+    { t: "Найм", b: `
+      <p>Вакансии и кандидаты: воронка отбора (отклик → собеседование → оффер → вышел), заметки, файлы резюме. При выходе кандидат превращается в сотрудника одной кнопкой.</p>` }
+  ]
+},
+
+{
+  code: "BI", id: "bi", title: "Аналитика",
+  desc: "Настраиваемый дашборд и ключевые отчёты",
+  intro: "Каждый собирает себе экран из виджетов. Приоритетные отчёты — воронка с конверсией и выручка по направлениям.",
+  subs: [
+    { t: "Дашборд", b: `
+      <ul>
+        <li>Виджеты добавляются, убираются и перетаскиваются.</li>
+        <li>Свой набор у каждого сотрудника; виджет показывает только то, к чему есть доступ.</li>
+        <li>Период задаётся сверху и применяется ко всем виджетам сразу.</li>
+      </ul>
+      <h5>Библиотека виджетов</h5>
+      <ul>
+        <li>воронка продаж с конверсией между стадиями;</li>
+        <li>выручка по бизнесам за период;</li>
+        <li>прибыль и её распределение по участникам;</li>
+        <li>остатки по кошелькам и фондам;</li>
+        <li>мои задачи и просрочки;</li>
+        <li>загрузка сотрудников;</li>
+        <li>ближайшие события и брони;</li>
+        <li>остатки на складе.</li>
+      </ul>` },
+
+    { t: "Воронка и конверсия", b: `
+      <p>Сколько сделок на каждой стадии, суммы, конверсия перехода, средний срок стадии, причины отказов. Разрез по менеджерам и по источникам лидов.</p>` },
+
+    { t: "Выручка по направлениям", b: `
+      <p>Доходы, расходы и прибыль по каждому бизнесу за период, с динамикой по месяцам и разбивкой по статьям. Для владельца — сводно по всем бизнесам.</p>` }
+  ]
+},
+
+{
+  code: "INT", id: "int", title: "Интеграции и перенос данных",
+  desc: "Банки, обмен с ERP, импорт, внешний API",
+  intro: "",
+  subs: [
+    { t: "Банки", b: `
+      <ul>
+        <li>Цель — поддержка любых банков; механизм подключения берём из ERP.</li>
+        <li>Автозагрузка операций по расписанию, остаток по счёту, отсев дублей.</li>
+        <li>Для банков без интеграции — загрузка выписки файлом.</li>
+      </ul>` },
+
+    { t: "Обмен с ERP", b: `
+      <p>Что берём из ERP: склад, онлайн-бухгалтерия, интеграция с 1С, подключение банков по API.</p>
+      <p>Что ведём у себя: контрагенты, сделки, задачи, события, финансовый учёт CRM, документы.</p>
+      <div class="qb">
+        <div class="lab">Вопрос</div>
+        <p>Сотрудники и права — общие с ERP или отдельные в CRM? И что считается источником правды при расхождении данных?</p>
+      </div>` , q: true },
+
+    { t: "Перенос данных при запуске", b: `
+      <p>Обязательный этап — перенос накопленного из таблиц и текущей системы.</p>
+      <ul>
+        <li>Реестр участников — более 300 записей с уровнями и контактами.</li>
+        <li>История событий и участия.</li>
+        <li>Финансовые операции по кошелькам.</li>
+        <li>Депозиты клиентов.</li>
+        <li>Площадки и брони.</li>
+        <li>Клиенты и сделки.</li>
+      </ul>` },
+
+    { t: "Внешний API", b: `
+      <p>Если модуль будет продаваться, клиенты захотят подключать к нему свои сайты и сервисы: заявка с сайта сразу становится лидом, внешняя программа получает уведомление о новой оплате.</p>
+      <div class="qb">
+        <div class="lab">Вопрос</div>
+        <p>Закладываем API и вебхуки в первую версию или откладываем до появления внешних клиентов?</p>
+      </div>`, q: true }
+  ]
+},
+
+{
+  code: "AUTO", id: "auto", title: "Автоматизация",
+  desc: "Правила «если — то», рассылки",
+  intro: "Механизм закладываем, конкретные сценарии добавляем по мере надобности.",
+  subs: [
+    { t: "Правила", b: `
+      <p>Конструктор простых правил без программирования: <b>условие → действие</b>.</p>
+      <h5>Примеры</h5>
+      <ul>
+        <li>сделка перешла в «договор» → создать задачу «выставить счёт»;</li>
+        <li>клиент без активности 30 дней → напомнить менеджеру;</li>
+        <li>задача просрочена на день → уведомить руководителя;</li>
+        <li>остаток на складе ниже минимума → задача на закупку;</li>
+        <li>поступила оплата → сдвинуть сделку на следующую стадию.</li>
+      </ul>` },
+
+    { t: "Рассылки", b: `
+      <p>Отправка сообщений группе клиентов или участников: анонс события, напоминание об оплате.</p>
+      <ul>
+        <li>Шаблоны с подстановкой имени.</li>
+        <li>Сегменты получателей: по статусу, уровню, активности.</li>
+        <li>Право на запуск рассылки — отдельная настройка роли.</li>
+      </ul>
+      <p>Состав каналов определим позже, когда решим, чем именно рассылаем.</p>` }
+  ]
+},
+
+{
+  code: "ROLE", id: "role", title: "Роли и права",
+  desc: "Кто что видит и может менять",
+  intro: "Три базовые роли, настраиваемые под конкретную CRM. Права проверяются на сервере: скрыть кнопку в интерфейсе недостаточно.",
+  subs: [
+    { t: "Базовые роли", b: `
+      <ul>
+        <li><b>Владелец</b> — видит всё во всех своих бизнесах, включая финансы, реквизиты и личные задачи.</li>
+        <li><b>Менеджер</b> — руководит направлением: клиенты, задачи, сделки; объём финансовой информации настраивается.</li>
+        <li><b>Сотрудник</b> — работает внутри бизнеса: клиенты, задачи, события, свои деньги.</li>
+      </ul>
+      <p>Роли выдаются отдельно для каждого бизнеса; набор прав можно менять и создавать свои роли.</p>` },
+
+    { t: "Матрица доступа", b: `
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Раздел</th><th>Владелец</th><th>Менеджер</th><th>Сотрудник</th></tr></thead>
+          <tbody>
+            <tr><td>Все бизнесы и сводный отчёт</td><td class="y">да</td><td class="n">нет</td><td class="n">нет</td></tr>
+            <tr><td>Клиенты бизнеса</td><td class="y">все</td><td class="y">все</td><td class="y">все</td></tr>
+            <tr><td>Задачи бизнеса</td><td class="y">все</td><td class="y">все</td><td class="y">все</td></tr>
+            <tr><td>Чужие личные задачи</td><td class="y">да</td><td class="n">нет</td><td class="n">нет</td></tr>
+            <tr><td>Банковская выписка</td><td class="y">да</td><td class="n">нет</td><td class="n">нет</td></tr>
+            <tr><td>Выручка направления</td><td class="y">да</td><td class="p">настраивается</td><td class="n">нет</td></tr>
+            <tr><td>Оплаты по сделкам</td><td class="y">да</td><td class="y">да</td><td class="p">по своим</td></tr>
+            <tr><td>Прибыль и доли по событиям</td><td class="y">да</td><td class="n">нет</td><td class="n">нет</td></tr>
+            <tr><td>Свой заработок по событиям</td><td class="y">да</td><td class="y">да</td><td class="y">да</td></tr>
+            <tr><td>Личные счета и фонды</td><td class="y">да</td><td class="n">нет</td><td class="n">нет</td></tr>
+            <tr><td>Реквизиты юрлиц</td><td class="y">да</td><td class="n">нет</td><td class="n">нет</td></tr>
+            <tr><td>Свои выплаты и траты</td><td class="y">да</td><td class="y">да</td><td class="y">да</td></tr>
+            <tr><td>Зарплаты других</td><td class="y">да</td><td class="p">настраивается</td><td class="n">нет</td></tr>
+            <tr><td>Настройки бизнеса</td><td class="y">да</td><td class="p">частично</td><td class="n">нет</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Сотрудник видит всех клиентов бизнеса — иначе он не увидит задачи, привязанные к чужим клиентам. Ограничения касаются денег, а не клиентской базы.</p>` }
+  ]
+},
+
+{
+  code: "DATA", id: "data", title: "Модель данных",
+  desc: "Основные сущности и связи",
+  intro: "Верхнеуровневый состав для оценки трудоёмкости. Точные поля и типы — за вами.",
+  subs: [
+    { t: "Сущности", b: `
+      <h5>Каркас</h5>
+      <ul>
+        <li><span class="m">CRM</span> — пространство клиента, корень изоляции.</li>
+        <li><span class="m">Бизнес</span> — направление внутри CRM; может быть общим для нескольких участников.</li>
+        <li><span class="m">Сотрудник</span> ↔ <span class="m">Доступ</span> (сотрудник + бизнес + роль).</li>
+        <li><span class="m">Участник бизнеса</span> — совладелец с долей.</li>
+      </ul>
+      <h5>Клиенты и продажи</h5>
+      <ul>
+        <li><span class="m">Лид</span>, <span class="m">Компания</span>, <span class="m">Контактное лицо</span>, <span class="m">Сделка</span>, <span class="m">Позиция сделки</span>, <span class="m">Воронка</span>, <span class="m">Стадия</span>, <span class="m">Депозит клиента</span>.</li>
+      </ul>
+      <h5>Задачи</h5>
+      <ul>
+        <li><span class="m">Проект</span>, <span class="m">Задача</span> (самоссылка для подзадач), <span class="m">Чек-лист</span>, <span class="m">Комментарий</span>, <span class="m">Файл</span>.</li>
+      </ul>
+      <h5>Финансы</h5>
+      <ul>
+        <li><span class="m">Кошелёк</span>, <span class="m">Операция</span>, <span class="m">Статья</span>, <span class="m">Фонд</span>, <span class="m">Юрлицо</span>, <span class="m">Трата сотрудника</span>.</li>
+      </ul>
+      <h5>События и ресурсы</h5>
+      <ul>
+        <li><span class="m">Событие</span>, <span class="m">Тип события</span> (несёт доли и ставку сотрудника), <span class="m">Участие</span>, <span class="m">Участник</span>, <span class="m">Площадка</span>, <span class="m">Бронь</span>.</li>
+      </ul>
+      <h5>Прочее</h5>
+      <ul>
+        <li><span class="m">Товар</span>, <span class="m">Движение склада</span>, <span class="m">Документ</span>, <span class="m">Уведомление</span>, <span class="m">История изменений</span>, <span class="m">Правило автоматизации</span>.</li>
+      </ul>` },
+
+    { t: "Сквозные правила", b: `
+      <ul>
+        <li>Почти каждая запись принадлежит CRM и бизнесу — фильтрация обязательна на уровне запроса, а не интерфейса.</li>
+        <li>Операция может ссылаться одновременно на сделку, событие, проект и сотрудника — это основа всей аналитики.</li>
+        <li>Удаление мягкое: записи помечаются, а не стираются, чтобы не рушить историю и отчёты.</li>
+        <li>Любое изменение пишется в историю: кто, когда, что было и что стало.</li>
+      </ul>` }
+  ]
+},
+
+{
+  code: "ASK", id: "ask", title: "Вопросы к вам",
+  desc: "Стек, база данных, стыковка с ERP, эксплуатация",
+  intro: "Главное, что нужно от вас до старта. Ответы пишите в поле под каждым вопросом.",
+  subs: [
+    { t: "Язык и фреймворк", b: `
+      <div class="qb">
+        <div class="lab">Вопрос</div>
+        <p>На каком языке и фреймворке писать модуль, чтобы он нормально стыковался с ERP? Нужно ли держаться того же стека, что и ERP, или модуль может быть на своём?</p>
+      </div>`, q: true },
+
+    { t: "База данных", b: `
+      <div class="qb">
+        <div class="lab">Вопрос</div>
+        <p>Какую базу данных используем? Общая с ERP или отдельная для CRM?</p>
+      </div>`, q: true },
+
+    { t: "Разделение данных клиентов", b: `
+      <div class="qb">
+        <div class="lab">Вопрос</div>
+        <p>Как разделяем данные разных клиентов: общая база с признаком клиента, отдельная схема или отдельная база на каждого?</p>
+      </div>`, q: true },
+
+    { t: "Подключение к ERP", b: `
+      <div class="qb">
+        <div class="lab">Вопрос</div>
+        <p>Как модуль подключается к рабочему столу ERP и как работает единая авторизация? Что нужно с нашей стороны, чтобы вход в ERP сразу давал доступ в CRM?</p>
+      </div>`, q: true },
+
+    { t: "Доступ к складу, бухгалтерии, 1С и банкам", b: `
+      <div class="qb">
+        <div class="lab">Вопрос</div>
+        <p>Через что обращаться к готовым частям ERP — склад, онлайн-бухгалтерия, 1С, банковские API? Есть ли готовый интерфейс для чтения и записи, или нужно что-то дорабатывать?</p>
+      </div>`, q: true },
+
+    { t: "Хранение файлов", b: `
+      <div class="qb">
+        <div class="lab">Вопрос</div>
+        <p>Где храним файлы и фото чеков и какие ограничения по объёму?</p>
+      </div>`, q: true },
+
+    { t: "Push-уведомления", b: `
+      <div class="qb">
+        <div class="lab">Вопрос</div>
+        <p>Push на телефоны доставляем через механизм ERP или настраиваем отдельно для CRM?</p>
+      </div>`, q: true },
+
+    { t: "Резервное копирование", b: `
+      <div class="qb">
+        <div class="lab">Вопрос</div>
+        <p>Резервное копирование и восстановление данных клиента — какой регламент?</p>
+      </div>`, q: true }
+  ]
+}
+];
+
+/* ---------- Общее хранилище ----------
+   Решения хранятся на сервере, поэтому обе стороны видят правки друг друга.
+   Локальная копия нужна, чтобы страница работала при плохой связи. */
+const API = "https://pmntdxwdsrdtaindabqb.supabase.co/functions/v1/map";
+const DOC = "v2";
+const LS = "crm_map_review_v2";
+let ST = {};
+try { ST = JSON.parse(localStorage.getItem(LS) || "{}"); } catch (e) { ST = {}; }
+const cache = () => { try { localStorage.setItem(LS, JSON.stringify(ST)); } catch (e) {} };
+const get = k => ST[k] || {};
+
+let WHO = "";
+try { WHO = localStorage.getItem("crm_map_who") || ""; } catch (e) {}
+
+const syncEl = () => document.getElementById("sync");
+function setSync(state, text) {
+  const el = syncEl(); if (!el) return;
+  el.className = "sync " + state;
+  el.textContent = text;
+}
+
+async function call(body) {
+  const r = await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ doc: DOC, ...body })
+  });
+  return await r.json();
+}
+
+/* Очередь отправки: правки уходят по одной, ничего не теряется */
+const queue = [];
+let sending = false;
+async function flush() {
+  if (sending || !queue.length) return;
+  sending = true;
+  setSync("wait", "сохраняем…");
+  while (queue.length) {
+    const job = queue.shift();
+    try {
+      const res = await call(job);
+      if (!res.ok) { setSync("err", res.error || "не сохранилось"); sending = false; return; }
+    } catch (e) {
+      queue.unshift(job);
+      setSync("err", "нет связи — сохраним, когда появится");
+      sending = false;
+      setTimeout(flush, 5000);
+      return;
+    }
+  }
+  sending = false;
+  setSync("ok", "сохранено");
+}
+function push(k) {
+  const st = get(k);
+  queue.push({ action: "set", k, by: WHO, patch: { v: st.v || null, c: st.c || "", a: st.a || "" } });
+  flush();
+}
+
+/* Подтягиваем чужие правки */
+async function pull(quiet) {
+  try {
+    const res = await call({ action: "get" });
+    if (!res.ok) return;
+    const inc = res.items || {};
+    let changed = false;
+    Object.keys(inc).forEach(k => {
+      const mine = ST[k] || {}, they = inc[k];
+      // не затираем то, что человек прямо сейчас правит в поле
+      const active = document.activeElement;
+      const editing = active && (active.dataset && (active.dataset.c === k || active.dataset.a === k));
+      if (editing) return;
+      if (mine.v !== they.v || (mine.c || "") !== (they.c || "") || (mine.a || "") !== (they.a || "") || mine.by !== they.by) {
+        ST[k] = { v: they.v, c: they.c, a: they.a, by: they.by, ts: they.ts };
+        changed = true;
+      }
+    });
+    if (changed) { cache(); applyToDom(); }
+    if (!quiet) setSync("ok", "сохранено");
+  } catch (e) {
+    if (!quiet) setSync("err", "нет связи");
+  }
+}
+
+function applyToDom() {
+  document.querySelectorAll("details.sub").forEach(sub => {
+    const k = sub.dataset.k, st = get(k);
+    if (st.v) sub.dataset.v = st.v; else delete sub.dataset.v;
+    sub.querySelectorAll("[data-set]").forEach(x => x.setAttribute("aria-pressed", String(st.v === x.dataset.set)));
+    const c = sub.querySelector("[data-c]"); if (c && c !== document.activeElement) c.value = st.c || "";
+    const a = sub.querySelector("[data-a]"); if (a && a !== document.activeElement) a.value = st.a || "";
+  });
+  paint();
+}
+
+/* ---------- Рендер ---------- */
+const modsEl = document.getElementById("mods");
+let TOTAL = 0, QTOTAL = 0;
+
+modsEl.innerHTML = M.map(m => {
+  const qn = m.subs.filter(s => s.q).length;
+  TOTAL += m.subs.length; QTOTAL += qn;
+  return `
+  <details class="mod" id="${m.id}" data-code="${m.code}">
+    <summary>
+      <span class="code">${m.code}</span>
+      <span>
+        <span class="mod-t">${m.title}</span>
+        <div class="mod-d">${m.desc}</div>
+      </span>
+      <span class="mod-meta">
+        <span class="mprog" data-mprog="${m.code}"></span>
+        <span class="arrow" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </span>
+      </span>
+    </summary>
+    <div class="mod-body">
+      ${m.intro ? `<div class="intro">${m.intro}</div>` : ""}
+      <div class="subs">
+        ${m.subs.map((s, i) => {
+          const k = m.code + "-" + i;
+          const st = get(k);
+          return `
+          <details class="sub" data-k="${k}" data-q="${s.q ? 1 : 0}" ${st.v ? `data-v="${st.v}"` : ""}>
+            <summary>
+              <span class="tri" aria-hidden="true">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+              </span>
+              <span class="sub-t">${s.t}</span>
+              ${s.q ? `<span class="chip q">вопрос</span>` : ""}
+              <span class="chip st" data-st="${k}"></span>
+            </summary>
+            <div class="sub-body">
+              ${s.b}
+              <div class="rv">
+                <div class="rv-lab">${s.q ? "Ответ и решение по разделу" : "Решение по разделу"}</div>
+                ${s.q ? `<textarea data-a="${k}" placeholder="Ваш ответ на вопрос">${st.a ? String(st.a).replace(/</g,"&lt;") : ""}</textarea>` : ""}
+                <div class="rv-btns">
+                  <button type="button" class="rv-b y" data-set="ok" data-for="${k}" aria-pressed="${st.v === "ok"}">Согласовать</button>
+                  <button type="button" class="rv-b n" data-set="no" data-for="${k}" aria-pressed="${st.v === "no"}">Не согласен</button>
+                </div>
+                <textarea data-c="${k}" placeholder="Комментарий${s.q ? "" : " — обязателен, если не согласны"}">${st.c ? String(st.c).replace(/</g,"&lt;") : ""}</textarea>
+                <div class="hint" data-hint="${k}"></div>
+              </div>
+            </div>
+          </details>`;
+        }).join("")}
+      </div>
+    </div>
+  </details>`;
+}).join("");
+
+/* ---------- Отметки ---------- */
+function paint() {
+  let ok = 0, no = 0, qa = 0;
+  M.forEach(m => {
+    let mok = 0;
+    m.subs.forEach((s, i) => {
+      const k = m.code + "-" + i, st = get(k);
+      const chip = document.querySelector(`[data-st="${k}"]`);
+      if (st.v === "ok") { ok++; mok++; chip.className = "chip st ok"; chip.textContent = "согласовано"; }
+      else if (st.v === "no") { no++; mok++; chip.className = "chip st no"; chip.textContent = "не согласен"; }
+      else { chip.className = "chip st"; chip.textContent = "не согласовано"; }
+      if (s.q && st.a && st.a.trim()) qa++;
+      const hint = document.querySelector(`[data-hint="${k}"]`);
+      const ta = document.querySelector(`[data-c="${k}"]`);
+      if (st.v === "no" && (!st.c || !st.c.trim())) {
+        hint.textContent = "Напишите, что именно не так — иначе мы не поймём, что менять.";
+        hint.style.color = "var(--no)"; ta.classList.add("need");
+      } else if (st.by && st.ts) {
+        const d = new Date(st.ts);
+        hint.innerHTML = `<b>${String(st.by).replace(/</g, "&lt;")}</b> · ${d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}, ${d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}`;
+        hint.style.color = "var(--muted)"; ta.classList.remove("need");
+      } else { hint.textContent = ""; ta.classList.remove("need"); }
+    });
+    const el = document.querySelector(`[data-mprog="${m.code}"]`);
+    el.textContent = `${mok} / ${m.subs.length}`;
+    el.style.color = mok === m.subs.length ? "var(--ok)" : "var(--muted)";
+  });
+  document.getElementById("s-ok").textContent = ok;
+  document.getElementById("s-no").textContent = no;
+  document.getElementById("s-wait").textContent = TOTAL - ok - no;
+  document.getElementById("s-q").textContent = `${qa} из ${QTOTAL}`;
+  document.getElementById("bok").style.width = (ok / TOTAL * 100) + "%";
+  document.getElementById("bno").style.width = (no / TOTAL * 100) + "%";
+}
+
+function needName() {
+  if (WHO.trim()) return false;
+  const inp = document.getElementById("who");
+  inp.classList.add("need"); inp.focus();
+  setSync("wait", "сначала напишите своё имя");
+  return true;
+}
+
+modsEl.addEventListener("click", e => {
+  const b = e.target.closest("[data-set]"); if (!b) return;
+  if (needName()) return;
+  const k = b.dataset.for, v = b.dataset.set;
+  ST[k] = ST[k] || {};
+  ST[k].v = ST[k].v === v ? null : v;
+  ST[k].by = WHO; ST[k].ts = Date.now();
+  const sub = b.closest("details.sub");
+  if (ST[k].v) sub.dataset.v = ST[k].v; else delete sub.dataset.v;
+  sub.querySelectorAll("[data-set]").forEach(x => x.setAttribute("aria-pressed", String(ST[k].v === x.dataset.set)));
+  cache(); paint(); push(k);
+});
+
+/* Текст отправляем не на каждую букву, а через паузу после набора */
+const timers = {};
+function typed(k) {
+  ST[k].by = WHO; ST[k].ts = Date.now();
+  cache(); paint();
+  clearTimeout(timers[k]);
+  setSync("wait", "сохраняем…");
+  timers[k] = setTimeout(() => push(k), 900);
+}
+modsEl.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.c !== undefined) { if (needName()) return; const k = t.dataset.c; ST[k] = ST[k] || {}; ST[k].c = t.value; typed(k); }
+  if (t.dataset.a !== undefined) { if (needName()) return; const k = t.dataset.a; ST[k] = ST[k] || {}; ST[k].a = t.value; typed(k); }
+});
+
+/* ---------- Кнопки ---------- */
+const setAll = v => document.querySelectorAll("details.mod").forEach(d => d.open = v);
+document.getElementById("all").onclick = () => setAll(true);
+document.getElementById("none").onclick = () => { setAll(false); document.querySelectorAll("details.sub").forEach(d => d.open = false); };
+
+function filter(pred, btn, onText, offText) {
+  const active = btn.dataset.on === "1";
+  document.querySelectorAll("details.sub").forEach(s => s.style.display = "");
+  document.querySelectorAll("details.mod").forEach(m => m.style.display = "");
+  if (active) { btn.dataset.on = "0"; btn.textContent = offText; setAll(false); return; }
+  document.querySelectorAll("[data-on='1']").forEach(b => { b.dataset.on = "0"; b.textContent = b.id === "onlyq" ? "Только вопросы" : "Только неотмеченные"; });
+  btn.dataset.on = "1"; btn.textContent = onText;
+  document.querySelectorAll("details.mod").forEach(m => {
+    let vis = 0;
+    m.querySelectorAll("details.sub").forEach(s => {
+      const show = pred(s);
+      s.style.display = show ? "" : "none";
+      if (show) { vis++; s.open = true; }
+    });
+    m.style.display = vis ? "" : "none";
+    m.open = vis > 0;
+  });
+}
+document.getElementById("onlyq").onclick = e =>
+  filter(s => s.dataset.q === "1", e.target, "Показать всё", "Только вопросы");
+document.getElementById("onlywait").onclick = e =>
+  filter(s => !get(s.dataset.k).v, e.target, "Показать всё", "Только неотмеченные");
+
+/* ---------- Запуск ---------- */
+const whoInp = document.getElementById("who");
+whoInp.value = WHO;
+whoInp.addEventListener("input", () => {
+  WHO = whoInp.value.trim();
+  try { localStorage.setItem("crm_map_who", WHO); } catch (e) {}
+  if (WHO) { whoInp.classList.remove("need"); if (syncEl().textContent.indexOf("имя") >= 0) setSync("ok", "сохранено"); }
+});
+
+applyToDom();
+pull();
+// обновляем правки второй стороны, пока страница открыта
+setInterval(() => { if (document.visibilityState === "visible") pull(true); }, 20000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pull(true); });
+
+paint();
+</script>
